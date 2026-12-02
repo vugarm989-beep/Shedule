@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расписание · ADIU</title>
+<meta name="theme-color" content="#2b50c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Расписание">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#14213d;--mut:#6b7691;--ac:#2b50c8;--acs:#e6ecff;--ln:#e2e7f2;--alt:#e8590c;--ust:#2b8a3e;--now:#fff4e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--card:#192038;--tx:#eef1fb;--mut:#9aa5c4;--ac:#7c9bff;--acs:#243060;--ln:#283153;--alt:#ff9a5c;--ust:#6fd37f;--now:#2f2a1c}}
+:root[data-theme="dark"]{--bg:#0f1424;--card:#192038;--tx:#eef1fb;--mut:#9aa5c4;--ac:#7c9bff;--acs:#243060;--ln:#283153;--alt:#ff9a5c;--ust:#6fd37f;--now:#2f2a1c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{margin:0;font-size:24px}.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.bd{padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;white-space:nowrap;border:1.5px solid currentColor}
+.bd.alt{color:var(--alt)}.bd.ust{color:var(--ust)}
+.nav{display:flex;align-items:center;gap:8px;margin:14px 0 8px}
+.nav button,.nav input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:7px 11px}
+.nav .wk{flex:1;text-align:center;font-size:14px;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+.d{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:7px 0;text-align:center;font:inherit;cursor:pointer}
+.d small{display:block;color:var(--mut);font-size:11px}.d b{font-size:16px}
+.d.sel{background:var(--ac);border-color:var(--ac);color:#fff}.d.sel small{color:#fff}
+.d.tod:not(.sel){border-color:var(--ac)}
+.d i{display:block;width:5px;height:5px;border-radius:50%;background:var(--ac);margin:2px auto 0;opacity:0}.d.has i{opacity:1}.d.sel i{background:#fff}
+h2{font-size:16px;margin:0 0 10px}
+.c{display:flex;gap:12px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.c.now{background:var(--now);border-color:var(--alt)}
+.tm{min-width:50px;text-align:center;font-weight:700;font-size:15px;border-right:2px solid var(--ln);padding-right:10px}
+.tm span{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.n{font-weight:700}.m{color:var(--mut);font-size:13px;margin-top:3px}
+.tg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac);margin:5px 5px 0 0}
+.tg.alt{color:var(--alt)}.tg.ust{color:var(--ust)}.tg.live{background:var(--alt);color:#fff}
+.em{text-align:center;color:var(--mut);padding:32px 10px;background:var(--card);border:1px dashed var(--ln);border-radius:14px}
+.ft{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Расписание</h1><div class="sub">Вугар Мамедов · ADIU · осень 2026</div></div><div id="bd" class="bd"></div></div>
+<div class="nav"><button id="pv">‹</button><div class="wk" id="wk"></div><button id="nx">›</button><button id="td">Сегодня</button></div>
+<div class="nav" style="margin-top:0"><input type="date" id="dt" style="flex:1" min="2026-09-01" max="2027-01-31"></div>
+<div class="days" id="ds"></div>
+<h2 id="hd"></h2><div id="ls"></div>
+<div class="ft">Альт/Üst-недели считаются автоматически по дате</div>
+</div>
+<script>
+const R="Xarici dildə işgüzar və akademik kommunikasiya-1",S="Seminar",M="Mühazirə";
+const L=[
+{d:0,s:"10:00",e:"11:20",n:R,t:S,r:"410",p:"H.Firəngiz",f:"2026-09-21",u:"2026-12-28"},
+{d:0,s:"11:30",e:"12:50",n:"Rəsm-1",t:S,r:"230",p:"İ.Anar",f:"2026-09-21",u:"2026-12-28"},
+{d:1,s:"10:00",e:"11:20",n:"Dizayn tarixi (PBL)",t:M,r:"115",p:"S.Lidiya",f:"2026-09-15",u:"2026-12-22"},
+{d:1,s:"11:30",e:"12:50",n:"Dizayn tarixi (PBL)",t:S,r:"230",p:"S.Lidiya",f:"2026-09-15",u:"2026-12-22"},
+{d:2,s:"10:00",e:"11:20",n:"Azərbaycanın tarixi",t:M,r:"7",p:"S.Gülnarə",f:"2026-10-06",u:"2026-12-23"},
+{d:2,s:"11:30",e:"12:50",n:"Azərbaycanın tarixi",t:S,r:"7",p:"S.Gülnarə",f:"2026-10-06",u:"2026-12-23"},
+{d:3,s:"08:30",e:"09:50",n:"Rəsm-1",t:M,r:"229",p:"İ.Anar",w:"alt",f:"2026-09-24",u:"2026-12-17"},
+{d:3,s:"10:00",e:"11:20",n:"Rəngkarlıq-1",t:S,r:"229",p:"İ.Anar",f:"2026-09-17",u:"2026-12-24"},
+{d:3,s:"11:30",e:"12:50",n:"Rəngkarlıq-1",t:S,r:"229",p:"İ.Anar",f:"2026-09-17",u:"2026-12-24"},
+{d:4,s:"10:00",e:"11:20",n:"Dizaynın əsasları-1 (PBL)",t:S,r:"230",p:"S.Gülçöhrə",f:"2026-09-18",u:"2026-12-25"},
+{d:4,s:"11:30",e:"12:50",n:R,t:S,r:"115",p:"H.Firəngiz",w:"alt",f:"2026-09-25",u:"2026-12-18"},
+{d:4,s:"11:30",e:"12:50",n:"Dizaynın əsasları-1 (PBL)",t:M,r:"230",p:"S.Gülçöhrə",w:"ust",f:"2026-09-18",u:"2026-12-25"}];
+const DN=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],SH=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const MN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const DAY=864e5,W0=Date.UTC(2026,8,14);
+const P=s=>{const a=s.split("-");return Date.UTC(+a[0],a[1]-1,+a[2])};
+const U=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+const dow=t=>(new Date(t).getUTCDay()+6)%7;
+const mon=t=>t-dow(t)*DAY;
+const wtype=t=>((Math.round((mon(t)-W0)/(7*DAY))%2)+2)%2===0?"ust":"alt";
+const fmt=t=>{const d=new Date(t);return d.getUTCDate()+" "+MN[d.getUTCMonth()]};
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const $=i=>document.getElementById(i);
+let sel=U(new Date());
+function day(t){const w=wtype(t),k=dow(t);return L.filter(x=>x.d===k&&t>=P(x.f)&&t<=P(x.u)&&(!x.w||x.w===w)).sort((a,b)=>a.s.localeCompare(b.s))}
+function render(){
+ const now=new Date(),tod=U(now),nm=now.getHours()*60+now.getMinutes(),w=wtype(sel);
+ const b=$("bd");b.className="bd "+w;b.textContent=w==="alt"?"Alt həftə":"Üst həftə";
+ const m0=mon(sel);$("wk").textContent=fmt(m0)+" – "+fmt(m0+6*DAY);
+ $("dt").value=iso(sel);
+ $("ds").innerHTML=SH.map((s,i)=>{const t=m0+i*DAY;return `<button class="d ${t===sel?"sel":""} ${t===tod?"tod":""} ${day(t).length?"has":""}" data-t="${t}"><small>${s}</small><b>${new Date(t).getUTCDate()}</b><i></i></button>`}).join("");
+ $("hd").textContent=DN[dow(sel)]+", "+fmt(sel)+(sel===tod?" · сегодня":"");
+ const ls=day(sel);let nxt=-1;
+ const mins=s=>{const a=s.split(":");return +a[0]*60+ +a[1]};
+ if(sel===tod)nxt=ls.findIndex(x=>mins(x.s)>nm);
+ $("ls").innerHTML=ls.length?ls.map((x,i)=>{
+  const live=sel===tod&&nm>=mins(x.s)&&nm<=mins(x.e);
+  return `<div class="c ${live?"now":""}"><div class="tm">${x.s}<span>${x.e}</span></div><div><div class="n">${x.n}</div><div class="m">${x.p} · ауд. ${x.r}</div>`+
+  (live?`<span class="tg live">Идёт сейчас</span>`:i===nxt?`<span class="tg live">Следующая</span>`:"")+
+  `<span class="tg">${x.t==="Seminar"?"Seminar":"Mühazirə"}</span>`+(x.w?`<span class="tg ${x.w}">${x.w==="alt"?"только Alt":"только Üst"}</span>`:"")+`</div></div>`}).join(""):
+  `<div class="em">${sel<P("2026-09-14")||sel>P("2026-12-28")?"Вне семестра":"Пар нет 🎉"}</div>`;
+}
+$("ds").onclick=e=>{const b=e.target.closest(".d");if(b){sel=+b.dataset.t;render()}};
+$("pv").onclick=()=>{sel-=7*DAY;render()};
+$("nx").onclick=()=>{sel+=7*DAY;render()};
+$("td").onclick=()=>{sel=U(new Date());render()};
+$("dt").onchange=e=>{if(e.target.value){sel=P(e.target.value);render()}};
+render();setInterval(render,30000);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script></body></html>
